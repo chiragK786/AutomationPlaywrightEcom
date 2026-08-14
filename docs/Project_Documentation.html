@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sauce Demo E2E Automation — SDET Project Documentation</title>
+  <style>
+    @page { margin: 22mm 18mm; }
+    body {
+      font-family: "Segoe UI", Georgia, "Times New Roman", serif;
+      color: #1a1a1a;
+      line-height: 1.55;
+      font-size: 11pt;
+    }
+    h1 { font-size: 22pt; margin-bottom: 0.2em; color: #0f2744; }
+    h2 { font-size: 14pt; margin-top: 1.4em; border-bottom: 1px solid #c9d3df; padding-bottom: 0.25em; color: #163456; page-break-after: avoid; }
+    h3 { font-size: 12pt; color: #243b53; page-break-after: avoid; }
+    .meta { color: #445566; margin-bottom: 1.5em; font-size: 10.5pt; }
+    table { border-collapse: collapse; width: 100%; margin: 0.8em 0 1.2em; font-size: 10pt; }
+    th, td { border: 1px solid #c5ced8; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #eef3f8; }
+    code, pre { font-family: Menlo, Consolas, monospace; font-size: 9pt; }
+    pre { background: #f4f7fa; border: 1px solid #dbe3ea; padding: 10px 12px; overflow-x: auto; page-break-inside: avoid; }
+    ul { margin-top: 0.3em; }
+    .cover {
+      text-align: left;
+      padding: 12px 0 8px;
+      border-bottom: 3px solid #163456;
+      margin-bottom: 1.5em;
+    }
+    .muted { color: #5b6b7c; }
+    .footer-note { margin-top: 2em; font-size: 9.5pt; color: #667788; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <h1>Sauce Demo E2E Automation Framework</h1>
+    <p class="meta">
+      <strong>SDET Portfolio Project</strong> — Playwright · TypeScript · Jenkins<br/>
+      Author: Chirag Khanduja<br/>
+      Application: https://www.saucedemo.com<br/>
+      Document version: 1.0
+    </p>
+  </div>
+
+  <h2>1. Purpose</h2>
+  <p>
+    This project is a production-style SDET automation suite for an e-commerce demo application.
+    It demonstrates maintainable UI automation using Playwright and TypeScript, with Page Object Model,
+    tagged suites, HTML reporting, and a Jenkins pipeline suitable for CI.
+  </p>
+  <ul>
+    <li>Clear separation of pages, data, fixtures, and tests</li>
+    <li>Stable <code>data-test</code> selectors</li>
+    <li>Tagged suites for selective CI runs</li>
+    <li>Retries, traces, screenshots, and video on failure</li>
+    <li>Cross-browser execution: Chromium, Firefox, WebKit</li>
+  </ul>
+
+  <h2>2. Application Under Test</h2>
+  <p>
+    <strong>Sauce Demo</strong> is a public e-commerce demo commonly used for automation practice.
+    It includes login personas, product inventory with sorting, cart operations, multi-step checkout,
+    and order completion.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Username</th><th>Password</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>standard_user</td><td>secret_sauce</td><td>Happy path</td></tr>
+      <tr><td>locked_out_user</td><td>secret_sauce</td><td>Negative login</td></tr>
+      <tr><td>problem_user</td><td>secret_sauce</td><td>Broken UI persona</td></tr>
+      <tr><td>performance_glitch_user</td><td>secret_sauce</td><td>Slow response persona</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">These are published demo accounts — not real production secrets.</p>
+
+  <h2>3. Architecture</h2>
+  <h3>3.1 Flow</h3>
+  <pre>Test Spec
+  → Custom Fixtures (loginPage, inventoryPage, …)
+  → Page Objects (actions + locators)
+  → Sauce Demo UI
+  → Assertions + HTML / JUnit / JSON reports</pre>
+
+  <h3>3.2 Folder structure</h3>
+  <pre>automationPlaywrightTSECOM/
+├── Jenkinsfile
+├── playwright.config.ts
+├── package.json
+├── src/
+│   ├── data/testData.ts
+│   ├── fixtures/testFixtures.ts
+│   ├── helpers/authHelper.ts
+│   └── pages/                  # POM layer
+└── tests/
+    ├── smoke/
+    ├── regression/
+    ├── negative/
+    └── e2e/</pre>
+
+  <h3>3.3 Design choices</h3>
+  <ul>
+    <li><strong>Page Object Model</strong> — each screen owns locators and user actions.</li>
+    <li><strong>Fixtures</strong> — inject page objects into tests with less boilerplate.</li>
+    <li><strong>Central test data</strong> — users, products, checkout payloads, expected errors.</li>
+    <li><strong>Tagging</strong> — <code>@smoke</code>, <code>@regression</code>, <code>@negative</code>, <code>@e2e</code>.</li>
+  </ul>
+
+  <h2>4. Test coverage matrix</h2>
+  <table>
+    <thead>
+      <tr><th>Suite</th><th>Focus</th><th>Examples</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Smoke</td><td>Critical path sanity</td><td>Login page, standard login, cart badge, open cart</td></tr>
+      <tr><td>Regression</td><td>Core features</td><td>Sorting, PDP, cart CRUD, logout, session guards</td></tr>
+      <tr><td>Negative</td><td>Validation &amp; errors</td><td>Locked user, empty fields, checkout required fields</td></tr>
+      <tr><td>E2E</td><td>Business journeys</td><td>Single/multi purchase, totals, abandon checkout</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.1 Functional areas</h3>
+  <ol>
+    <li>Authentication — valid login, locked user, missing fields, invalid credentials</li>
+    <li>Catalog — product count, names/prices, A–Z / Z–A / price sorts</li>
+    <li>Product details — navigation, add/remove from PDP</li>
+    <li>Cart — multi-add, remove, continue shopping, badge sync</li>
+    <li>Checkout — info validation, overview totals, completion</li>
+    <li>Session control — deep-link blocking, back-button after logout</li>
+  </ol>
+
+  <h2>5. Local setup</h2>
+  <pre>npm install
+npx playwright install
+cp .env.example .env
+npm test
+npm run report</pre>
+  <table>
+    <thead><tr><th>Script</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>npm test</td><td>Full suite, all browsers</td></tr>
+      <tr><td>npm run test:smoke</td><td>Smoke only</td></tr>
+      <tr><td>npm run test:regression</td><td>Regression only</td></tr>
+      <tr><td>npm run test:negative</td><td>Negative only</td></tr>
+      <tr><td>npm run test:e2e</td><td>Purchase journeys</td></tr>
+      <tr><td>npm run test:headed</td><td>Visible browser</td></tr>
+      <tr><td>npm run report</td><td>Open HTML report</td></tr>
+      <tr><td>npm run typecheck</td><td>TypeScript compile check</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Reporting</h2>
+  <ul>
+    <li><strong>HTML</strong> — <code>playwright-report/index.html</code> (primary portfolio artifact)</li>
+    <li><strong>JUnit</strong> — <code>test-results/junit-results.xml</code> for Jenkins trends</li>
+    <li><strong>JSON</strong> — <code>test-results/results.json</code></li>
+    <li>On failure: screenshot, video, and trace (on retry in CI)</li>
+  </ul>
+
+  <h2>7. Jenkins CI setup</h2>
+  <p>Required plugins: Pipeline, HTML Publisher, JUnit.</p>
+  <ol>
+    <li>Create a Pipeline job and point it at this repository / Jenkinsfile.</li>
+    <li>Use parameters <code>SUITE</code> and <code>BROWSER</code>.</li>
+    <li>Stages: Checkout → Setup Node → Typecheck → Run Tests.</li>
+    <li>Post actions publish Playwright HTML report, ingest JUnit, archive artifacts.</li>
+  </ol>
+  <p>
+    The Jenkinsfile sets <code>CI=true</code> (retries enabled, <code>.only</code> forbidden) and installs
+    browsers with <code>npx playwright install --with-deps</code>.
+  </p>
+
+  <h2>8. Coding standards</h2>
+  <ul>
+    <li>TypeScript strict mode</li>
+    <li>Meaningful page methods (<code>loginAs</code>, <code>addProductById</code>, <code>expectLoaded</code>)</li>
+    <li>Prefer <code>data-test</code> attributes over brittle CSS/XPath</li>
+    <li>No hard sleeps on happy paths; rely on Playwright auto-waiting</li>
+    <li>Focused specs; shared data/helpers instead of duplicated credentials</li>
+  </ul>
+
+  <h2>9. Extending the suite</h2>
+  <ol>
+    <li>Add locator/action on the relevant page class</li>
+    <li>Add constants in <code>testData.ts</code> if needed</li>
+    <li>Write a tagged spec under the correct suite folder</li>
+    <li>Run locally with grep; map new tags into Jenkins if required</li>
+  </ol>
+
+  <h2>10. Portfolio talking points</h2>
+  <ul>
+    <li>Framework design — POM + fixtures vs. raw scripts</li>
+    <li>Risk-based suites — smoke for PR, full regression nightly</li>
+    <li>Negative testing beyond happy path</li>
+    <li>CI evidence — Jenkins parameters, HTML + JUnit publishing</li>
+    <li>Debuggability — traces, screenshots, video</li>
+    <li>Cross-browser coverage</li>
+  </ul>
+
+  <h2>11. Scope notes</h2>
+  <ul>
+    <li>Sauce Demo checkout is simulated (no real payment gateway)</li>
+    <li>Visual / a11y tooling can be layered later (Percy, axe)</li>
+    <li>API coverage is intentionally light for this front-end demo</li>
+  </ul>
+
+  <h2>12. Conclusion</h2>
+  <p>
+    This repository is an interview-ready SDET e-commerce automation project: maintainable TypeScript
+    Playwright tests, structured suites, HTML reporting, and Jenkins CI. It is suitable for a resume,
+    GitHub portfolio, and technical discussions on test strategy and framework design.
+  </p>
+
+  <p class="footer-note">End of document — Sauce Demo Playwright E2E Framework</p>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "saucedemo-playwright-e2e",
+  "version": "1.0.0",
+  "description": "SDET E2E automation suite for Sauce Demo e-commerce using Playwright + TypeScript",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf test-results playwright-report allure-results allure-report",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:negative": "playwright test --grep @negative",
+    "test:e2e": "playwright test --grep @e2e",
+    "test:chrome": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "report:html": "playwright show-report playwright-report",
+    "docs:pdf": "node scripts/generate-pdf.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "e2e",
+    "sdet",
+    "saucedemo",
+    "jenkins"
+  ],
+  "author": "Chirag Khanduja",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.2",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.2"
+  }
+}
