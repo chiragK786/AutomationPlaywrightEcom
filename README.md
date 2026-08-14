@@ -35,9 +35,10 @@ SDET-style end-to-end test suite for [Sauce Demo](https://www.saucedemo.com), an
 │   ├── regression/
 │   ├── negative/
 │   └── e2e/
-└── docs/              # PDF documentation
+└── Jenkinsfile
 ```
 
+> Local `docs/` (PDF/HTML project write-up) stays on your machine only and is gitignored.
 ## Quick start
 
 ```bash

@@ -27,3 +27,6 @@ coverage/
 # Temp
 *.tmp
 *.temp
+
+# Local-only documentation (not published to remote)
+/docs/
